@@ -124,3 +124,7 @@ The exe is `bin\Release\LightFeather.exe`.
 | `src/Tweaks/ShellTweak.cs` | The Windows shell and memory trimming |
 | `src/UI/MainForm.cs` | The window |
 | `src/UI/Theme.cs` | Colours, fonts and custom controls |
+
+## License
+
+Free for personal and other non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may not sell it or use it for any commercial purpose.
