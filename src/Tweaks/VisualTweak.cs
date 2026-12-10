@@ -74,6 +74,19 @@ namespace LightFeather
             if (error != null) throw error;
         }
 
+        /// <summary>
+        /// Sets the wallpaper the classic way. Windows then tells every open window about the change and
+        /// waits on each one, so this runs on its own thread: one hung app must not stall the boost.
+        /// </summary>
+        static bool SetWallpaperClassic(string path)
+        {
+            bool ok = false;
+            var thread = new Thread(() => ok = Native.SpiSetString(SPI_SETDESKWALLPAPER, 0, path, Native.SPIF_SENDCHANGE)) { IsBackground = true };
+            thread.Start();
+            // Still running after 8 seconds: most likely still telling the apps, after the change itself.
+            return !thread.Join(8000) || ok;
+        }
+
         public static string CurrentWallpaper()
         {
             var path = new StringBuilder(520);
@@ -92,7 +105,7 @@ namespace LightFeather
             }
             catch
             {
-                if (!Native.SpiSetString(SPI_SETDESKWALLPAPER, 0, "", Native.SPIF_SENDCHANGE))
+                if (!SetWallpaperClassic(""))
                 {
                     log("Could not remove the desktop wallpaper.");
                     return;
@@ -138,7 +151,7 @@ namespace LightFeather
                     // Windows brings the picture back from its own cached copy (TranscodedWallpaper),
                     // so the path it reports afterwards may name that copy instead of the original file.
                     if (snap.WallpaperMethod == "com") EnableWallpaper(true);
-                    else Native.SpiSetString(SPI_SETDESKWALLPAPER, 0, snap.WallpaperPath, Native.SPIF_SENDCHANGE);
+                    else SetWallpaperClassic(snap.WallpaperPath);
                     log("Desktop wallpaper restored.");
                 }
                 catch (Exception ex) { log("Could not restore the wallpaper: " + Format.Error(ex)); }
@@ -190,7 +203,9 @@ namespace LightFeather
         {
             try
             {
-                using (var key = Registry.CurrentUser.CreateSubKey(keyPath))
+                // The signed-in user's settings, even when another account's password elevated Light Feather.
+                using (var user = UserHive.OpenWritable())
+                using (var key = user.CreateSubKey(keyPath))
                 {
                     object old = key.GetValue(name);
                     if (old is int && (int)old == value) return;
@@ -210,7 +225,8 @@ namespace LightFeather
             {
                 try
                 {
-                    using (var key = Registry.CurrentUser.CreateSubKey(saved.Key))
+                    using (var user = UserHive.OpenWritable())
+                    using (var key = user.CreateSubKey(saved.Key))
                     {
                         if (saved.Existed) key.SetValue(saved.Name, saved.Value, RegistryValueKind.DWord);
                         else key.DeleteValue(saved.Name, false);

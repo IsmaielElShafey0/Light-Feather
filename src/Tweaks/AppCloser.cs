@@ -74,7 +74,7 @@ namespace LightFeather
                 log("Left open, they may have unsaved work: " + string.Join(", ", leftOpen));
         }
 
-        static void RememberForReopen(List<Proc> targets, Snapshot snap)
+        internal static void RememberForReopen(List<Proc> targets, Snapshot snap)
         {
             var byPid = targets.ToDictionary(t => t.Pid);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -87,11 +87,27 @@ namespace LightFeather
                 if (t.Path.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0) continue; // Store apps cannot be started by path
                 if (t.Path.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) continue;               // installers, one-off tools
 
-                string command = ProcessScanner.CommandLine(t.Pid);
+                // An app that registered with Windows to be restarted after updates says how to reopen it. Reading that
+                // needs a memory-read handle, which anti-cheat watches for, so a game is reopened from its command line.
+                string restart = MayBeGame(t) ? null : Closer.RestartArguments(t.Pid);
+                string command = restart != null ? "\"" + t.Path + "\" " + restart : ProcessScanner.CommandLine(t.Pid);
                 if (string.IsNullOrWhiteSpace(command)) command = "\"" + t.Path + "\"";
                 if (command.IndexOf("--type=", StringComparison.OrdinalIgnoreCase) >= 0) continue;       // orphaned browser helper
+                // Every account on the PC can read the record: a sign-in token on the command line (a Minecraft client's
+                // --accessToken) must not reach it, so such an app is not reopened.
+                if (command.IndexOf("--accessToken", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 if (seen.Add(command)) snap.ClosedApps.Add(new ClosedApp { Path = t.Path, CommandLine = command });
             }
+        }
+
+        /// <summary>
+        /// A game or anti-cheat, judged by its folder (a game library or gaming path, or anti-cheat files next to the
+        /// exe) and name. Cheap string checks first; the folder check costs a few File.Exists calls.
+        /// </summary>
+        static bool MayBeGame(Proc t)
+        {
+            return GameKnowledge.InLibrary(t.Path.ToLowerInvariant()) || Defaults.IsGaming(t.Name, t.Path)
+                || GameKnowledge.IsAntiCheat(t.Name, t.Path) || GameKnowledge.AntiCheatsFor(null, t.Path, false).Count > 0;
         }
 
         public static void Reopen(Snapshot snap, Action<string> log)

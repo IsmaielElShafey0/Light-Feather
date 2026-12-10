@@ -1,0 +1,11 @@
+FrameBench: 5 reps x 10 s (+2 s warm-up), 7 workers + main thread, noise 'typical' (5 processes), 516.3 iterations/us, 16 logical CPUs
+
+Medians across reps. 'recovered' pairs each rep with that rep's clean and noise runs and gives the median share of
+the lost 1% low (and p99 frame time) won back. 'helper' is the needed app's wakeup lateness: higher means it is starved.
+scenario                                 avg fps  1% low 0.1% low  p99 ms  max ms  stutt/k    1% range    rec 1%   rec p99  helper99    hmax
+clean                                      201.2   158.3    146.7    6.02    6.84      0.0     102-162                          0.60     0.7
+noise                                      170.4    95.0     58.8    8.83   18.50      1.2      65-149                          2.60     4.7
+noise+game-above                           180.5   144.6    135.5    6.71    7.46      0.0     142-147       77%       77%      2.34     6.5
+noise+effmode+cpuset1+game-above           189.3   151.2    142.9    6.25    7.31      0.0     139-164       91%       95%      0.61     2.6
+noise+lf                                   199.9   162.3    153.2    5.97    6.69      0.0     133-167      105%      102%      0.61     3.1
+noise+lf-limit                             193.5   162.0    152.6    6.03    6.61      0.0     147-175      102%      100%      0.61     0.9

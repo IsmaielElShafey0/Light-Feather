@@ -156,7 +156,14 @@ namespace LightFeather
                 if (!byPid.TryGetValue(current.ParentPid, out parent) || parent == current) return null;
                 // A "parent" that started later is an unrelated process reusing the PID.
                 if (parent.Created != 0 && current.Created != 0 && parent.Created > current.Created) return null;
-                if (parent.IsKept) return parent;
+                if (parent.IsKept)
+                {
+                    // A frontend or Minecraft launcher kept by default keeps only its web views: a game, emulator or
+                    // Minecraft client it started is judged on its own, so one left in the background is not kept at full speed.
+                    if (parent.Verdict == Verdict.KeepGaming && Defaults.FrontendNames.Contains(parent.Name)
+                        && !Defaults.FrontendWebViews.Contains(current.Name)) return null;
+                    return parent;
+                }
                 if (parent.Verdict != Verdict.Protected || parent.Session != MySession || !PassThrough.Contains(parent.Name)) return null;
                 current = parent;
             }

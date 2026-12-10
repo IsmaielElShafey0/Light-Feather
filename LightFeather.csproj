@@ -8,17 +8,26 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>LightFeather</AssemblyName>
     <RootNamespace>LightFeather</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.3.0</Version>
     <Product>Light Feather</Product>
     <Description>Performance modes for Windows</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\feather.ico</ApplicationIcon>
     <Prefer32Bit>false</Prefer32Bit>
+    <!-- The crisp picture's sharpening calls Direct3D through its COM tables (src\Smart\Sharpener.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
+
+  <!-- The benchmark harness and working notes are separate from the product. -->
+  <ItemGroup>
+    <Compile Remove="bench\**;notes\**;setup\**" />
+    <None Remove="bench\**;notes\**;setup\**" />
+    <EmbeddedResource Remove="bench\**;notes\**;setup\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
@@ -26,6 +35,9 @@
     <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Management" />
+    <!-- Task Scheduler's COM interface, for start with Windows (src\Core\AutoStart.cs). -->
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
 </Project>

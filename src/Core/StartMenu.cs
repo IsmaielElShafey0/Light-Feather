@@ -55,14 +55,16 @@ namespace LightFeather
                     if (File.Exists(link)) File.Delete(link);
                     return;
                 }
-                if (File.Exists(link) && string.Equals(Target(link), exe, StringComparison.OrdinalIgnoreCase)) return;
+                string description;
+                if (File.Exists(link) && string.Equals(Target(link, out description), exe, StringComparison.OrdinalIgnoreCase)
+                    && description == Description) return;
 
                 var shortcut = (IShellLinkW)new ShellLink();
                 try
                 {
                     shortcut.SetPath(exe);
                     shortcut.SetWorkingDirectory(Path.GetDirectoryName(exe));
-                    shortcut.SetDescription("Gaming mode: close everything in the background for full performance");
+                    shortcut.SetDescription(Description);
                     shortcut.SetIconLocation(exe, 0);
                     Directory.CreateDirectory(Path.GetDirectoryName(link));
                     ((IPersistFile)shortcut).Save(link, true);
@@ -72,14 +74,21 @@ namespace LightFeather
             catch (Exception ex) { Log.Write("Could not update the Start menu shortcut: " + ex.Message); }
         }
 
-        static string Target(string link)
+        const string Description = "Smart Boost: boosts each game you start and puts Windows back when it closes";
+
+        /// <summary>The shortcut's target and its description (what Windows shows as its tip), or null.</summary>
+        static string Target(string link, out string description)
         {
+            description = null;
             var shortcut = (IShellLinkW)new ShellLink();
             try
             {
                 ((IPersistFile)shortcut).Load(link, 0);
                 var path = new StringBuilder(520);
                 shortcut.GetPath(path, path.Capacity, IntPtr.Zero, 0);
+                var tip = new StringBuilder(1024);
+                shortcut.GetDescription(tip, tip.Capacity);
+                description = tip.ToString();
                 return path.ToString();
             }
             catch { return null; }
