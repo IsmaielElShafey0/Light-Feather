@@ -1,0 +1,57 @@
+Calibrating.
+FrameBench: 5 reps x 10 s (+2 s warm-up), 7 workers + main thread, noise 'typical' (5 processes), 479.1 iterations/us, 16 logical CPUs
+  rep 1  clean                                    avg  180.1  1%   83.7  0.1%   60.3  p99  9.28 ms  max  16.61 ms  helper p99  1.87 max   5.70 ms
+  rep 1  noise                                    avg  150.3  1%   65.0  0.1%   54.4  p99 13.21 ms  max  19.37 ms  helper p99  4.75 max   7.37 ms
+  rep 1  noise+game-high                          avg  172.5  1%  143.1  0.1%  129.6  p99  6.77 ms  max   7.95 ms  helper p99  4.17 max   6.94 ms
+  rep 1  noise+game-above                         avg  164.1  1%  133.5  0.1%  112.9  p99  6.95 ms  max   8.98 ms  helper p99 12.00 max  22.13 ms
+  rep 1  noise+effmode+game-high                  avg  168.7  1%  136.0  0.1%   98.0  p99  6.88 ms  max  13.24 ms  helper p99  5.14 max  11.77 ms
+  rep 1  noise+cpuset1+effmode                    avg  187.0  1%   82.5  0.1%   53.5  p99  8.92 ms  max  19.67 ms  helper p99  2.53 max   7.01 ms
+  rep 1  noise+cpuset1+effmode+game-above         avg  193.8  1%  163.0  0.1%  150.9  p99  5.97 ms  max   6.78 ms  helper p99  0.83 max   2.06 ms
+  rep 1  noise+kill                               avg  203.1  1%  161.1  0.1%  144.3  p99  5.99 ms  max   6.99 ms  helper p99  0.61 max   1.98 ms
+  rep 2  noise                                    avg  176.9  1%  103.9  0.1%   75.2  p99  8.47 ms  max  13.73 ms  helper p99  2.43 max   3.29 ms
+  rep 2  noise+game-high                          avg  183.6  1%  145.7  0.1%  124.9  p99  6.52 ms  max   8.74 ms  helper p99  3.37 max   5.37 ms
+  rep 2  noise+game-above                         avg  181.8  1%  145.6  0.1%  136.9  p99  6.64 ms  max   7.37 ms  helper p99  4.23 max   8.55 ms
+  rep 2  noise+effmode+game-high                  avg  185.8  1%  139.1  0.1%  108.2  p99  6.62 ms  max   9.42 ms  helper p99  3.00 max   7.99 ms
+  rep 2  noise+cpuset1+effmode                    avg  182.4  1%  102.9  0.1%   88.4  p99  8.41 ms  max  11.41 ms  helper p99  1.85 max   5.69 ms
+  rep 2  noise+cpuset1+effmode+game-above         avg  189.2  1%  145.7  0.1%  107.7  p99  6.32 ms  max  10.36 ms  helper p99  1.84 max   3.87 ms
+  rep 2  noise+kill                               avg  194.7  1%  107.4  0.1%   93.1  p99  8.31 ms  max  10.87 ms  helper p99  1.64 max   2.83 ms
+  rep 2  clean                                    avg  201.2  1%  154.0  0.1%  142.4  p99  6.14 ms  max   7.05 ms  helper p99  0.59 max   1.82 ms
+  rep 3  noise+game-high                          avg  183.2  1%  141.7  0.1%  120.5  p99  6.68 ms  max   8.94 ms  helper p99  3.39 max   6.13 ms
+  rep 3  noise+game-above                         avg  186.4  1%  141.9  0.1%  120.1  p99  6.53 ms  max   8.75 ms  helper p99  3.21 max   5.80 ms
+  rep 3  noise+effmode+game-high                  avg  180.3  1%  141.1  0.1%  118.0  p99  6.69 ms  max   8.99 ms  helper p99  2.98 max  10.37 ms
+  rep 3  noise+cpuset1+effmode                    avg  193.5  1%  148.3  0.1%  127.2  p99  6.25 ms  max   7.95 ms  helper p99  0.78 max   1.80 ms
+  rep 3  noise+cpuset1+effmode+game-above         avg  195.2  1%  151.1  0.1%  121.8  p99  6.26 ms  max   9.50 ms  helper p99  1.81 max   8.87 ms
+  rep 3  noise+kill                               avg  202.1  1%  148.3  0.1%  112.2  p99  6.01 ms  max   9.67 ms  helper p99  0.61 max   3.07 ms
+  rep 3  clean                                    avg  206.7  1%  168.3  0.1%  149.5  p99  5.68 ms  max   6.86 ms  helper p99  0.56 max   0.62 ms
+  rep 3  noise                                    avg  182.4  1%  119.9  0.1%  102.0  p99  7.77 ms  max  10.08 ms  helper p99  2.42 max   3.73 ms
+  rep 4  noise+game-above                         avg  190.6  1%  149.7  0.1%  125.2  p99  6.36 ms  max   8.60 ms  helper p99  2.97 max   4.52 ms
+  rep 4  noise+effmode+game-high                  avg  188.8  1%  151.9  0.1%  143.6  p99  6.38 ms  max   7.06 ms  helper p99  1.77 max   3.32 ms
+  rep 4  noise+cpuset1+effmode                    avg  198.9  1%  158.5  0.1%  129.0  p99  5.97 ms  max   8.73 ms  helper p99  0.58 max   0.92 ms
+  rep 4  noise+cpuset1+effmode+game-above         avg  196.3  1%  146.5  0.1%   85.2  p99  6.00 ms  max  12.49 ms  helper p99  0.88 max   1.86 ms
+  rep 4  noise+kill                               avg  206.0  1%  160.1  0.1%  140.7  p99  5.92 ms  max   7.28 ms  helper p99  0.59 max   1.14 ms
+  rep 4  clean                                    avg  208.9  1%  159.3  0.1%  118.1  p99  5.66 ms  max   9.13 ms  helper p99  0.54 max   0.83 ms
+  rep 4  noise                                    avg  184.8  1%  115.8  0.1%  101.9  p99  7.89 ms  max   9.95 ms  helper p99  2.22 max   3.52 ms
+  rep 4  noise+game-high                          avg  178.6  1%  108.0  0.1%  100.8  p99  8.90 ms  max   9.97 ms  helper p99  4.48 max  10.78 ms
+  rep 5  noise+effmode+game-high                  avg  183.3  1%  128.7  0.1%   82.3  p99  6.78 ms  max  13.63 ms  helper p99  2.99 max   4.39 ms
+  rep 5  noise+cpuset1+effmode                    avg  194.0  1%  149.3  0.1%  127.0  p99  6.29 ms  max   8.29 ms  helper p99  0.67 max   1.68 ms
+  rep 5  noise+cpuset1+effmode+game-above         avg  201.6  1%  170.4  0.1%  157.0  p99  5.64 ms  max   6.42 ms  helper p99  0.63 max   6.85 ms
+  rep 5  noise+kill                               avg  208.0  1%  175.6  0.1%  161.7  p99  5.52 ms  max   6.21 ms  helper p99  0.55 max   3.16 ms
+  rep 5  clean                                    avg  211.1  1%  163.9  0.1%  140.4  p99  5.71 ms  max   7.59 ms  helper p99  0.58 max   1.17 ms
+  rep 5  noise                                    avg  190.9  1%  137.2  0.1%  126.0  p99  6.83 ms  max   8.04 ms  helper p99  2.15 max   2.87 ms
+  rep 5  noise+game-high                          avg  183.9  1%  143.4  0.1%  132.8  p99  6.67 ms  max   7.69 ms  helper p99  3.75 max  10.90 ms
+  rep 5  noise+game-above                         avg  189.6  1%  151.9  0.1%  135.3  p99  6.34 ms  max   7.78 ms  helper p99  2.79 max   5.13 ms
+
+FrameBench: 5 reps x 10 s (+2 s warm-up), 7 workers + main thread, noise 'typical' (5 processes), 479.1 iterations/us, 16 logical CPUs
+
+Medians across reps. 'recovered' pairs each rep with that rep's clean and noise runs and gives the median share of
+the lost 1% low (and p99 frame time) won back. 'helper' is the needed app's wakeup lateness: higher means it is starved.
+scenario                                 avg fps  1% low 0.1% low  p99 ms  max ms  stutt/k    1% range    rec 1%   rec p99  helper99    hmax
+clean                                      206.7   159.3    140.4    5.71    7.59      0.0      84-168                          0.58     1.2
+noise                                      182.4   115.8    101.9    7.89   10.08      0.0      65-137                          2.42     3.5
+noise+game-high                            183.2   143.1    124.9    6.68    8.74      0.0     108-146       45%       52%      3.75     6.9
+noise+game-above                           186.4   145.6    125.2    6.53    8.60      0.0     134-152       78%       68%      3.21     5.8
+noise+effmode+game-high                    183.3   139.1    108.2    6.69    9.42      0.0     129-152       70%       68%      2.99     8.0
+noise+cpuset1+effmode                      193.5   148.3    127.0    6.29    8.73      0.0      82-158       59%       73%      0.78     1.8
+noise+cpuset1+effmode+game-above           195.2   151.1    121.8    6.00    9.50      0.0     146-170       83%       93%      0.88     3.9
+noise+kill                                 203.1   160.1    140.7    5.99    7.28      0.0     107-176      102%       88%      0.61     2.8
+

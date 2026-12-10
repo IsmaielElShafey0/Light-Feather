@@ -47,7 +47,31 @@ namespace LightFeather
             "hwinfo64.exe", "obs64.exe", "ghelper.exe", "fancontrol.exe", "throttlestop.exe",
             // controllers and audio routing
             "ds4windows.exe", "dsx.exe", "joytokey.exe", "antimicrox.exe",
+            "betterjoyforcemu.exe", "betterjoy.exe", "x360ce.exe", "xoutput.exe", "joyshockmapper.exe",
             "voicemeeter.exe", "voicemeeterpro.exe", "voicemeeter8.exe", "voicemeeter8x64.exe",
+        };
+
+        /// <summary>
+        /// Emulator frontends (the detector's list) and Minecraft launchers, kept like the launchers above: the player
+        /// returns to them, and a store game a frontend starts through Steam does not have it in its launch chain. What
+        /// they start (games, emulators, Minecraft clients) is no helper of theirs: one running in the background is
+        /// judged on its own (ProcessScanner.KeptAncestor).
+        /// </summary>
+        public static readonly HashSet<string> FrontendNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "launchbox.exe", "bigbox.exe", "es-de.exe", "emulationstation.exe", "retrobat.exe", "emulatorlauncher.exe",
+            "pegasus-fe.exe", "attract.exe", "attractplus.exe", "parallel-launcher.exe", "retrofe.exe", "shadps4qtlauncher.exe",
+            "pinupmenu.exe", "pinbally.exe", "pinballx.exe", "hyperspin.exe", "rocketlauncher.exe",
+            "minecraftlauncher.exe", "prismlauncher.exe", "modrinth app.exe",
+        };
+
+        /// <summary>
+        /// The embedded browsers frontends show their pages in (Modrinth App: WebView2; LaunchBox: CefSharp): part of the
+        /// app, which breaks without them.
+        /// </summary>
+        public static readonly HashSet<string> FrontendWebViews = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "msedgewebview2.exe", "cefsharp.browsersubprocess.exe",
         };
 
         /// <summary>Lower-case path fragments: game libraries, GPU and audio drivers, peripherals, laptop control software.</summary>
@@ -72,7 +96,7 @@ namespace LightFeather
 
         public static bool IsGaming(string name, string path)
         {
-            if (GamingNames.Contains(name)) return true;
+            if (GamingNames.Contains(name) || FrontendNames.Contains(name)) return true;
             string lower = path.ToLowerInvariant();
             foreach (var fragment in GamingPaths)
                 if (lower.IndexOf(fragment, StringComparison.Ordinal) >= 0) return true;
@@ -85,7 +109,8 @@ namespace LightFeather
         /// </summary>
         public static readonly CuratedService[] Services =
         {
-            new CuratedService("SysMain", "Preloads apps into memory"),
+            // SysMain is not here on purpose: it also runs memory compression, and stopping it did not
+            // help games in any measurement found (notes/smart-boost/research/memory-storage-io.md).
             new CuratedService("WSearch", "Search indexing"),
             new CuratedService("DiagTrack", "Telemetry"),
             new CuratedService("dmwappushservice", "Telemetry routing"),
@@ -126,6 +151,35 @@ namespace LightFeather
             new CuratedService("AdobeARMservice", "Adobe updates"),
             new CuratedService("MozillaMaintenance", "Firefox updates"),
         };
+
+        /// <summary>
+        /// Services that are never stopped, even when ticked on the Services tab: audio, controllers,
+        /// Xbox and Game Pass, Windows' own repair and install services, laptop fan and performance
+        /// control, and the drivers that keep games on the right cores. Anti-cheat is handled by
+        /// <see cref="GameKnowledge.IsAntiCheatService"/>. A name ending in * is a prefix.
+        /// </summary>
+        static readonly string[] NeverStopServices =
+        {
+            "Audiosrv", "AudioEndpointBuilder", "GameInputSvc", "XblAuthManager", "XblGameSave", "XboxNetApiSvc",
+            "XboxGipSvc", "GamingServices", "GamingServicesNet", "TrustedInstaller", "WaaSMedicSvc", "BcastDVRUserService*",
+            "amd3dvcache*", "AMDPPM*", "esifsvc", "ipfsvc", "DptfPolicy*", "DellTechHub", "OCControl.Service*", "AWCC*",
+            "ASUSOptimization", "ArmouryCrateControlInterface", "ArmouryCrateService", "AsHidService", "ImControllerService",
+            "LenovoVantageService", "LITSSVC", "HPOmenCap*", "OmenCommandCenter*", "NVDisplay.ContainerLocalSystem",
+            "NvContainerLocalSystem", "nvagent", "AMD External Events Utility", "RtkAudioUniversalService", "NahimicService",
+            "WbioSrvc", "NgcSvc", "NgcCtnrSvc", "VaultSvc", "KeyIso", "SamSs", "SCardSvr", "BDESVC",
+        };
+
+        public static bool NeverStop(string name)
+        {
+            foreach (var entry in NeverStopServices)
+            {
+                if (entry.EndsWith("*", StringComparison.Ordinal)
+                    ? name.StartsWith(entry.Substring(0, entry.Length - 1), StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(name, entry, StringComparison.OrdinalIgnoreCase) || name.StartsWith(entry + "_", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
 
         public static CuratedService FindService(string name)
         {

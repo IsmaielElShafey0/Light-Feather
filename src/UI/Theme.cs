@@ -135,6 +135,8 @@ namespace LightFeather
     internal sealed class HeroButton : Control
     {
         public bool Active, Busy;
+        /// <summary>Text when on and off; the defaults name gaming mode.</summary>
+        public string OnLabel = "EXIT GAMING MODE", OffLabel = "ENTER GAMING MODE";
         bool hover, down;
 
         public HeroButton()
@@ -167,13 +169,96 @@ namespace LightFeather
                 using (var pen = new Pen(Busy ? Theme.Border : Theme.Accent, 1.5f)) g.DrawPath(pen, path);
             }
 
-            string label = Busy ? "WORKING…" : Active ? "EXIT GAMING MODE" : "ENTER GAMING MODE";
+            string label = Busy ? "WORKING…" : Active ? OnLabel : OffLabel;
             TextRenderer.DrawText(g, label, Theme.Hero, rect, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }
 
     /// <summary>One setting: a title, a line of explanation, and a switch.</summary>
+    /// <summary>A row with a title, a description and a few choices side by side, one of them picked.</summary>
+    internal sealed class ChoiceRow : Control
+    {
+        readonly string title, description;
+        readonly string[] choices;
+        readonly Func<int> get;
+        readonly Action<int> set;
+        readonly Func<bool> enabled;
+        readonly float scale;
+
+        /// <param name="enabled">False greys the row out and ignores clicks, for a choice that belongs to an option that is off.</param>
+        public ChoiceRow(string title, string description, string[] choices, Func<int> get, Action<int> set, Func<bool> enabled, float scale)
+        {
+            this.title = title;
+            this.description = description;
+            this.choices = choices;
+            this.get = get;
+            this.set = set;
+            this.enabled = enabled;
+            this.scale = scale;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw, true);
+            Dock = DockStyle.Top;
+            Height = (int)(58 * scale);
+            Cursor = Cursors.Hand;
+        }
+
+        Rectangle Segment(int i)
+        {
+            int w = (int)(66 * scale), h = (int)(24 * scale);
+            int left = Width - w * choices.Length - (int)(12 * scale);
+            return new Rectangle(left + i * w, (Height - h) / 2, w, h);
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            if (enabled())
+                for (int i = 0; i < choices.Length; i++)
+                    if (Segment(i).Contains(e.Location) && i != get())
+                    {
+                        set(i);
+                        Invalidate();
+                    }
+            base.OnMouseClick(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Theme.Bg);
+            bool on = enabled();
+            int picked = get();
+
+            var all = Rectangle.Union(Segment(0), Segment(choices.Length - 1));
+            using (var path = Theme.Rounded(all, all.Height / 2))
+            using (var brush = new SolidBrush(Theme.Surface2))
+                g.FillPath(brush, path);
+            int pad = (int)(2 * scale);
+            for (int i = 0; i < choices.Length; i++)
+            {
+                var r = Segment(i);
+                if (i == picked)
+                {
+                    var inner = Rectangle.Inflate(r, -pad, -pad);
+                    using (var path = Theme.Rounded(inner, inner.Height / 2))
+                    using (var brush = new SolidBrush(on ? Theme.Accent : Theme.Border))
+                        g.FillPath(brush, path);
+                }
+                TextRenderer.DrawText(g, choices[i], Theme.Small, r, i == picked && on ? Theme.Bg : on ? Theme.Text : Theme.Muted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+
+            int textWidth = all.Left - (int)(20 * scale);
+            TextRenderer.DrawText(g, title, Theme.BodyBold, new Rectangle(0, (int)(9 * scale), textWidth, (int)(20 * scale)),
+                on ? Theme.Text : Theme.Muted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, description, Theme.Small, new Rectangle(0, (int)(30 * scale), textWidth, (int)(20 * scale)),
+                Theme.Muted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+
+            using (var pen = new Pen(Theme.Surface2)) g.DrawLine(pen, 0, Height - 1, Width, Height - 1);
+        }
+    }
+
     internal sealed class ToggleRow : Control
     {
         readonly string title, description;

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Light Feather's setup: one exe that carries the app and installs it in Program Files, and is its uninstaller
+       there. Build the app first (dotnet build -c Release in the folder above): the setup embeds bin\Release\LightFeather.exe.
+       tools\build-release.ps1 builds both and names the files. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LightFeatherSetup</AssemblyName>
+    <RootNamespace>LightFeatherSetup</RootNamespace>
+    <Version>0.3.0</Version>
+    <Product>Light Feather Setup</Product>
+    <Description>Installs Light Feather</Description>
+    <Company>Ismaiel ElShafey</Company>
+    <Copyright>Copyright Ismaiel ElShafey</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\assets\feather.ico</ApplicationIcon>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+  </ItemGroup>
+
+  <!-- What gets installed. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\bin\Release\LightFeather.exe" LogicalName="payload\LightFeather.exe" />
+    <EmbeddedResource Include="..\README.md" LogicalName="payload\README.md" />
+    <EmbeddedResource Include="..\LICENSE.md" LogicalName="payload\LICENSE.md" />
+    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="payload\CHANGELOG.md" />
+  </ItemGroup>
+
+</Project>

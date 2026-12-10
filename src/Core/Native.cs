@@ -89,6 +89,10 @@ namespace LightFeather
         [DllImport("kernel32.dll")]
         public static extern IntPtr GetCurrentProcess();
 
+        /// <summary>Milliseconds since Windows started, time asleep included.</summary>
+        [DllImport("kernel32.dll")]
+        public static extern ulong GetTickCount64();
+
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern bool TerminateProcess(IntPtr process, uint exitCode);
 
@@ -113,6 +117,79 @@ namespace LightFeather
         [DllImport("ntdll.dll")]
         public static extern int NtQueryInformationProcess(IntPtr process, int infoClass, IntPtr buffer, int length, out int returnLength);
 
+        // ---------- process scheduling (Smart Boost) ----------
+        public const uint PROCESS_SET_INFORMATION = 0x0200;
+        public const uint PROCESS_SET_LIMITED_INFORMATION = 0x2000;
+
+        /// <summary>PROCESS_INFORMATION_CLASS values for Get/SetProcessInformation.</summary>
+        public const int ProcessMemoryPriority = 0;
+        public const int ProcessPowerThrottling = 4;
+        /// <summary>PROCESSINFOCLASS value for the NT query and set calls; the value is an IO_PRIORITY_HINT.</summary>
+        public const int ProcessIoPriority = 33;
+        public const int ProcessBasicInformation = 0;
+
+        public const uint POWER_THROTTLING_VERSION = 1;
+        public const uint POWER_THROTTLING_EXECUTION_SPEED = 0x1;
+        public const uint POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 0x4;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PROCESS_POWER_THROTTLING_STATE
+        {
+            public uint Version;
+            public uint ControlMask;
+            public uint StateMask;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PROCESS_BASIC_INFORMATION
+        {
+            public IntPtr ExitStatus;
+            public IntPtr PebBaseAddress;
+            public UIntPtr AffinityMask;
+            public IntPtr BasePriority;
+            public UIntPtr UniqueProcessId;
+            public UIntPtr InheritedFromUniqueProcessId;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern uint GetPriorityClass(IntPtr process);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetPriorityClass(IntPtr process, uint priorityClass);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetProcessInformation(IntPtr process, int infoClass, ref PROCESS_POWER_THROTTLING_STATE info, uint size);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetProcessInformation(IntPtr process, int infoClass, ref PROCESS_POWER_THROTTLING_STATE info, uint size);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetProcessInformation(IntPtr process, int infoClass, ref uint info, uint size);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetProcessInformation(IntPtr process, int infoClass, ref uint info, uint size);
+
+        [DllImport("ntdll.dll")]
+        public static extern int NtSetInformationProcess(IntPtr process, int infoClass, ref int info, int length);
+
+        [DllImport("ntdll.dll", EntryPoint = "NtQueryInformationProcess")]
+        public static extern int NtQueryInformationProcess(IntPtr process, int infoClass, ref int info, int length, out int returnLength);
+
+        [DllImport("ntdll.dll", EntryPoint = "NtQueryInformationProcess")]
+        public static extern int NtQueryInformationProcess(IntPtr process, int infoClass, ref PROCESS_BASIC_INFORMATION info, int length, out int returnLength);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetSystemCpuSetInformation(IntPtr information, uint bufferLength, out uint returnedLength, IntPtr process, uint flags);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetProcessDefaultCpuSets(IntPtr process, uint[] cpuSetIds, uint count);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetProcessDefaultCpuSets(IntPtr process, uint[] cpuSetIds, uint count, out uint requiredCount);
+
+        [DllImport("kernel32.dll", EntryPoint = "K32EnumProcesses", SetLastError = true)]
+        public static extern bool EnumProcesses([Out] uint[] ids, uint size, out uint bytesReturned);
+
         // ---------- windows ----------
         public const uint WM_CLOSE = 0x0010;
         public const uint WM_SETTINGCHANGE = 0x001A;
@@ -129,6 +206,9 @@ namespace LightFeather
 
         [DllImport("user32.dll")]
         public static extern bool IsWindowVisible(IntPtr hwnd);
+
+        [DllImport("user32.dll")]
+        public static extern bool IsWindow(IntPtr hwnd);
 
         [DllImport("user32.dll")]
         public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
@@ -157,6 +237,9 @@ namespace LightFeather
         [DllImport("user32.dll")]
         public static extern IntPtr GetShellWindow();
 
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetForegroundWindow();
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowExW")]
         public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
 
@@ -172,6 +255,12 @@ namespace LightFeather
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "RegisterWindowMessageW")]
         public static extern uint RegisterWindowMessage(string name);
+
+        public const uint MSGFLT_ALLOW = 1;
+
+        /// <summary>Lets a window with admin rights take one message from programs without them.</summary>
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, uint message, uint action, IntPtr changeInfo);
 
         [DllImport("user32.dll")]
         public static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
